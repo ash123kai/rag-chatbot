@@ -1,0 +1,3 @@
+# Drop the MHI / SCADA / PLC manual PDFs here, then run:
+#   ./venv/bin/python scripts/ingest.py
+# or upload them from the app sidebar.

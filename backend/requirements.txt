@@ -1,0 +1,24 @@
+# Factory Manuals RAG — backend dependencies
+# (pinned to what's installed in ./venv as of 2026-07-14)
+
+# Web framework
+fastapi==0.139.0
+uvicorn[standard]==0.51.0
+python-multipart==0.0.20
+sse-starlette==3.4.5
+
+# Config
+pydantic==2.13.4
+pydantic-settings==2.14.2
+python-dotenv==1.2.2
+
+# LLM (Groq — official SDK)
+groq==1.5.0
+
+# Vector store + embeddings (Chroma's local default model)
+chromadb==1.5.9
+
+# PDF parsing + chunking
+pymupdf==1.28.0
+langchain-text-splitters==1.1.2
+tiktoken==0.13.0

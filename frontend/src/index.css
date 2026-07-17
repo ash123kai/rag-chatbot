@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---- Design tokens (slate neutrals + engineering blue accent) ---- */
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(0.995 0.002 247);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+
+  --primary: oklch(0.48 0.17 258);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.95 0.02 255);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.48 0.17 258);
+
+  --brand: oklch(0.55 0.19 258);
+  --brand-2: oklch(0.68 0.15 210);
+}
+
+.dark {
+  --background: oklch(0.145 0.028 261);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.205 0.038 264);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.205 0.038 264);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+
+  --primary: oklch(0.62 0.17 256);
+  --primary-foreground: oklch(0.13 0.028 261);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.31 0.045 260);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.62 0.17 256);
+
+  --brand: oklch(0.7 0.16 256);
+  --brand-2: oklch(0.78 0.13 205);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Faint blueprint grid for the app backdrop */
+.app-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Slim, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--foreground) 18%, transparent);
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--foreground) 30%, transparent);
+}
+
+/* ---- Markdown answer styling ---- */
+.msg-content {
+  line-height: 1.7;
+  font-size: 0.925rem;
+  word-break: break-word;
+}
+.msg-content > *:first-child { margin-top: 0; }
+.msg-content > *:last-child { margin-bottom: 0; }
+.msg-content p { margin: 0.6em 0; }
+.msg-content h1,
+.msg-content h2,
+.msg-content h3,
+.msg-content h4 { margin: 1em 0 0.4em; font-weight: 650; line-height: 1.3; }
+.msg-content h1 { font-size: 1.3em; }
+.msg-content h2 { font-size: 1.15em; }
+.msg-content h3 { font-size: 1.05em; }
+.msg-content ul,
+.msg-content ol { margin: 0.5em 0; padding-left: 1.4em; }
+.msg-content li { margin: 0.25em 0; }
+.msg-content ul { list-style: disc; }
+.msg-content ol { list-style: decimal; }
+.msg-content a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.msg-content blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.9em;
+  margin: 0.7em 0;
+  color: var(--muted-foreground);
+}
+.msg-content code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+}
+.msg-content pre {
+  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  margin: 0.7em 0;
+}
+.msg-content pre code { background: transparent; padding: 0; font-size: 0.85em; }
+.msg-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.7em 0;
+  font-size: 0.9em;
+  display: block;
+  overflow-x: auto;
+}
+.msg-content th,
+.msg-content td { border: 1px solid var(--border); padding: 0.45em 0.7em; text-align: left; }
+.msg-content th { background: var(--muted); font-weight: 600; }
+
+/* KaTeX: render display formulas as subtle "formula cards" that scroll if wide */
+.msg-content .katex-display {
+  margin: 0.85em 0;
+  padding: 0.85em 1em;
+  background: color-mix(in oklch, var(--brand) 7%, transparent);
+  border: 1px solid color-mix(in oklch, var(--brand) 20%, transparent);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.katex { font-size: 1.03em; }
+/* keep inline math from inflating line height inside lists */
+.msg-content li .katex { font-size: 1em; }
+
+/* Fenced code blocks — dark "code card" with a language label + copy button */
+.msg-content .code-block {
+  margin: 0.8em 0;
+  border: 1px solid #30363d;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #0d1117;
+}
+.msg-content .code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4em 0.7em;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+.msg-content .code-block__lang {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8b949e;
+}
+.msg-content .code-block__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.72rem;
+  color: #8b949e;
+  background: transparent;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 0.2em 0.5em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.msg-content .code-block__copy:hover {
+  color: #e6edf3;
+  border-color: #8b949e;
+}
+.msg-content .code-block pre {
+  margin: 0;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  background: transparent;
+  border: none;
+}
+.msg-content .code-block pre code {
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #e6edf3;
+}
+.msg-content .code-block .hljs { background: transparent; padding: 0; }
+
+.blink { animation: blink 1.05s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+/* reactbits-style animated gradient text */
+.animate-gradient { animation: gradient-move 5s linear infinite; }
+@keyframes gradient-move { to { background-position: 200% center; } }
