@@ -1,61 +1,62 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
-/* ---- Design tokens (slate neutrals + engineering blue accent) ---- */
+/* ---- Design tokens (JSL steel + orange identity) ---- */
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.995 0.002 247);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.985 0.004 95);
+  --foreground: oklch(0.31 0.01 255);
+  --card: oklch(0.995 0.002 106);
+  --card-foreground: oklch(0.31 0.01 255);
+  --popover: oklch(1 0.001 80);
+  --popover-foreground: oklch(0.31 0.01 255);
 
-  --primary: oklch(0.48 0.17 258);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.95 0.02 255);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.69 0.14 63);
+  --primary-foreground: oklch(0.985 0.003 96);
+  --secondary: oklch(0.93 0.01 100);
+  --secondary-foreground: oklch(0.34 0.01 255);
+  --muted: oklch(0.95 0.008 102);
+  --muted-foreground: oklch(0.55 0.012 255);
+  --accent: oklch(0.9 0.03 68);
+  --accent-foreground: oklch(0.31 0.01 255);
   --destructive: oklch(0.577 0.245 27.325);
 
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.48 0.17 258);
+  --border: oklch(0.9 0.007 96);
+  --input: oklch(0.9 0.007 96);
+  --ring: oklch(0.69 0.14 63);
 
-  --brand: oklch(0.55 0.19 258);
-  --brand-2: oklch(0.68 0.15 210);
+  --brand: oklch(0.69 0.14 63);
+  --brand-2: oklch(0.56 0.035 255);
 }
 
 .dark {
-  --background: oklch(0.145 0.028 261);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.205 0.038 264);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.205 0.038 264);
-  --popover-foreground: oklch(0.984 0.003 247.858);
+  --background: oklch(0.21 0.01 255);
+  --foreground: oklch(0.95 0.01 100);
+  --card: oklch(0.25 0.012 255);
+  --card-foreground: oklch(0.95 0.01 100);
+  --popover: oklch(0.28 0.012 255);
+  --popover-foreground: oklch(0.95 0.01 100);
 
-  --primary: oklch(0.62 0.17 256);
-  --primary-foreground: oklch(0.13 0.028 261);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.31 0.045 260);
-  --accent-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.74 0.13 66);
+  --primary-foreground: oklch(0.22 0.01 255);
+  --secondary: oklch(0.32 0.01 255);
+  --secondary-foreground: oklch(0.95 0.008 100);
+  --muted: oklch(0.31 0.01 255);
+  --muted-foreground: oklch(0.75 0.008 100);
+  --accent: oklch(0.4 0.03 64);
+  --accent-foreground: oklch(0.95 0.008 100);
   --destructive: oklch(0.704 0.191 22.216);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.62 0.17 256);
+  --ring: oklch(0.74 0.13 66);
 
-  --brand: oklch(0.7 0.16 256);
-  --brand-2: oklch(0.78 0.13 205);
+  --brand: oklch(0.74 0.13 66);
+  --brand-2: oklch(0.82 0.03 100);
 }
 
 @theme inline {
@@ -85,8 +86,8 @@
   --color-brand: var(--brand);
   --color-brand-2: var(--brand-2);
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  --font-sans: "Barlow", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "Rajdhani", "Barlow", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
@@ -103,15 +104,43 @@
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
   }
 }
 
-/* Faint blueprint grid for the app backdrop */
+/* Clean corporate backdrop: near-plain paper with a faint grid + whisper of brand */
 .app-grid {
+  background-color: var(--background);
   background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
+    radial-gradient(circle at 12% -12%, color-mix(in oklch, var(--brand) 9%, transparent), transparent 42%),
+    linear-gradient(to right, color-mix(in oklch, var(--foreground) 3.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 3.5%, transparent) 1px, transparent 1px);
+  background-size: auto, 34px 34px, 34px 34px;
+}
+
+/* Corporate letterhead accent bar */
+.brand-accent-bar {
+  background: linear-gradient(90deg, #f29a2e, #d37a1e);
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.brand-panel {
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--foreground) 9%, transparent) inset,
+    0 14px 30px -28px color-mix(in oklch, var(--foreground) 35%, transparent);
+}
+
+.brand-chip {
+  border: 1px solid color-mix(in oklch, var(--brand) 40%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--brand) 14%, var(--card)),
+    color-mix(in oklch, var(--brand-2) 5%, var(--card))
+  );
 }
 
 /* Slim, unobtrusive scrollbars */
@@ -143,7 +172,12 @@
 .msg-content h1,
 .msg-content h2,
 .msg-content h3,
-.msg-content h4 { margin: 1em 0 0.4em; font-weight: 650; line-height: 1.3; }
+.msg-content h4 {
+  margin: 1em 0 0.4em;
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.3;
+}
 .msg-content h1 { font-size: 1.3em; }
 .msg-content h2 { font-size: 1.15em; }
 .msg-content h3 { font-size: 1.05em; }

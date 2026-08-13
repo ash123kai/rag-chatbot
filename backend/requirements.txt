@@ -22,3 +22,6 @@ chromadb==1.5.9
 pymupdf==1.28.0
 langchain-text-splitters==1.1.2
 tiktoken==0.13.0
+
+# Semantic layer (PostgreSQL knowledge graph)
+psycopg[binary,pool]==3.3.4

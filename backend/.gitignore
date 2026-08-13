@@ -10,3 +10,6 @@ __pycache__/
 # Data (vector store + uploaded manuals)
 data/chroma/
 data/manuals/*.pdf
+
+# MongoDB local data (semantic layer)
+data/mongodb/

@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
     llm_temperature: float = 0.2
-    llm_max_tokens: int = 1024
+    llm_max_tokens: int = 2048
 
     # --- Vector store & embeddings --------------------------------------------
     # Embeddings use ChromaDB's local default model (ONNX all-MiniLM-L6-v2),
@@ -42,6 +42,12 @@ class Settings(BaseSettings):
 
     # --- Retrieval -------------------------------------------------------------
     top_k: int = 5
+
+    # --- Semantic layer (PostgreSQL) -------------------------------------------
+    # Company-specific knowledge graph: machines -> PLC/tags/alarms/parameters.
+    # Degrades gracefully to PDF-only RAG if Postgres is unreachable.
+    postgres_uri: str = "postgresql://postgres:postgres@127.0.0.1:5432/factory_semantic"
+    semantic_enabled: bool = True
 
     # --- Server / CORS ---------------------------------------------------------
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

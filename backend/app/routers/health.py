@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from ..config import settings
+from ..core import semantic
 from ..core.vectorstore import get_collection
 from ..models.schemas import HealthResponse
 
@@ -23,10 +24,14 @@ def health() -> HealthResponse:
     except Exception:
         pass
 
+    sem = semantic.stats()
     return HealthResponse(
         status="ok",
         llm_configured=settings.llm_configured,
         model=settings.groq_model,
         documents=documents,
         chunks=chunks,
+        semantic_available=sem["available"],
+        machines=sem["machines"],
+        parameters=sem["parameters"],
     )

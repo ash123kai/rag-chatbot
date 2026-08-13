@@ -5,16 +5,26 @@ import { MessageList } from '@/components/chat/MessageList'
 import { ChatInput } from '@/components/chat/ChatInput'
 import { useChat } from '@/hooks/useChat'
 import { useTheme } from '@/hooks/useTheme'
-import { getHealth, listDocuments } from '@/lib/api'
+import { getHealth, listDocuments, listMachines } from '@/lib/api'
 
 export default function App() {
-  const { messages, sendMessage, isStreaming, stop, clear } = useChat()
+  const [machines, setMachines] = useState([])
+  const [machine, setMachine] = useState(null) // active machine code, null = auto
+  const { messages, sendMessage, isStreaming, stop, clear } = useChat({ machine })
   const { theme, toggle } = useTheme()
 
   const [health, setHealth] = useState(null)
   const [docs, setDocs] = useState({ documents: [], total_chunks: 0 })
   const [docsLoading, setDocsLoading] = useState(true)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const refreshMachines = useCallback(async () => {
+    try {
+      setMachines((await listMachines()).machines || [])
+    } catch {
+      /* semantic layer may be disabled */
+    }
+  }, [])
 
   const refreshHealth = useCallback(async () => {
     try {
@@ -38,7 +48,8 @@ export default function App() {
   useEffect(() => {
     refreshHealth()
     refreshDocs()
-  }, [refreshHealth, refreshDocs])
+    refreshMachines()
+  }, [refreshHealth, refreshDocs, refreshMachines])
 
   useEffect(() => {
     const id = setInterval(refreshHealth, 15000)
@@ -57,7 +68,9 @@ export default function App() {
   }
 
   return (
-    <div className="app-grid flex h-full">
+    <div className="flex h-full flex-col">
+      <div className="brand-accent-bar h-[3px] shrink-0" />
+      <div className="app-grid flex min-h-0 flex-1">
       {/* Sidebar — desktop */}
       <div className="hidden lg:block">
         <Sidebar {...sidebarProps} />
@@ -84,11 +97,21 @@ export default function App() {
           onToggleSidebar={() => setSidebarOpen((o) => !o)}
           onClear={clear}
           canClear={messages.length > 0}
+          machines={machines}
+          machine={machine}
+          onSelectMachine={setMachine}
         />
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <MessageList messages={messages} onPickExample={sendMessage} />
+        <main className="min-h-0 flex-1 overflow-y-auto px-1 sm:px-2">
+          <MessageList
+            messages={messages}
+            onPickExample={sendMessage}
+            machines={machines}
+            activeMachine={machine}
+            onSaved={refreshMachines}
+          />
         </main>
         <ChatInput onSend={sendMessage} onStop={stop} isStreaming={isStreaming} />
+        </div>
       </div>
     </div>
   )

@@ -2,10 +2,11 @@ import { Bot, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Markdown } from './Markdown'
 import { SourceList } from './SourceList'
+import { SaveTable } from './SaveTable'
 import { TypingDots } from './TypingDots'
 
 /** One chat row: avatar + bubble. Assistant bubbles render markdown + sources. */
-export function ChatMessage({ message }) {
+export function ChatMessage({ message, machines = [], activeMachine = null, onSaved }) {
   const isUser = message.role === 'user'
 
   return (
@@ -43,6 +44,14 @@ export function ChatMessage({ message }) {
           )}
 
           {!isUser && <SourceList sources={message.sources} />}
+          {!isUser && !message.streaming && message.content && machines.length > 0 && (
+            <SaveTable
+              text={message.content}
+              machines={machines}
+              activeMachine={activeMachine}
+              onSaved={onSaved}
+            />
+          )}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-"""RAG orchestration: retrieve -> build sources -> generate answer."""
+"""RAG orchestration: retrieve (PDF + semantic layer) -> sources -> answer."""
 
 from __future__ import annotations
 
@@ -6,19 +6,19 @@ from collections.abc import Iterable
 
 from ..config import settings
 from ..models.schemas import Source
-from . import llm
+from . import llm, semantic
 from .retrieval import retrieve
 
 NO_DOCS_MSG = (
-    "I don't have any manuals indexed yet. Upload your PLC / drive manuals "
-    "(Siemens, Allen-Bradley, Mitsubishi …) from the sidebar and I'll be able to "
-    "identify the fault code and generate the PLC code to fix it."
+    "I don't have anything indexed yet. Upload your PLC / drive manuals from the "
+    "sidebar, or seed the company semantic layer (machines, tags, parameters), and "
+    "I'll be able to identify faults and generate PLC code grounded in your plant."
 )
 
 LLM_NOT_CONFIGURED_MSG = (
     "The Groq API key isn't set, so I can't generate an answer yet. Add a real "
     "`GROQ_API_KEY` to `backend/.env` and restart the server. I've still retrieved "
-    "the most relevant manual excerpts below."
+    "the most relevant context below."
 )
 
 
@@ -45,17 +45,35 @@ def sources_from_hits(hits: list[dict]) -> list[Source]:
     return sources
 
 
-def answer(question: str, top_k: int | None = None, history: Iterable | None = None) -> dict:
+def prepare(question: str, top_k: int | None = None, machine: str | None = None) -> dict:
+    """Gather PDF hits + semantic-layer context and merge their sources."""
     hits = retrieve(question, top_k)
-    if not hits:
+    sem = semantic.build_context(question, machine)
+    # Semantic sources first — they're the company ground truth.
+    sources = sem["sources"] + sources_from_hits(hits)
+    return {
+        "hits": hits,
+        "semantic_context": sem["text"],
+        "sources": sources,
+        "grounded": bool(hits or sem["text"]),
+    }
+
+
+def answer(
+    question: str,
+    top_k: int | None = None,
+    history: Iterable | None = None,
+    machine: str | None = None,
+) -> dict:
+    ctx = prepare(question, top_k, machine)
+    if not ctx["grounded"]:
         return {"answer": NO_DOCS_MSG, "sources": []}
 
-    sources = sources_from_hits(hits)
     if not settings.llm_configured:
-        return {"answer": LLM_NOT_CONFIGURED_MSG, "sources": sources}
+        return {"answer": LLM_NOT_CONFIGURED_MSG, "sources": ctx["sources"]}
 
     try:
-        text = llm.generate(question, hits, history)
+        text = llm.generate(question, ctx["hits"], history, ctx["semantic_context"])
     except Exception as exc:  # surface a clean message instead of a 500
         text = f"Sorry — the language model request failed: {exc}"
-    return {"answer": text, "sources": sources}
+    return {"answer": text, "sources": ctx["sources"]}

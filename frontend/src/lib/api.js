@@ -39,13 +39,45 @@ export async function deleteDocument(source) {
   return res.json()
 }
 
+// --- Semantic layer -------------------------------------------------------- //
+
+export async function listMachines() {
+  const res = await fetch(`${BASE}/semantic/machines`)
+  if (!res.ok) throw new Error(`Could not load machines (${res.status})`)
+  return res.json()
+}
+
+/** Ask the backend to structure free text into a proposed parameter table. */
+export async function extractTable({ machineCode, text, name = null }) {
+  const res = await fetch(`${BASE}/semantic/extract`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ machine_code: machineCode, text, name }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.detail || `Extract failed (${res.status})`)
+  return data
+}
+
+/** Persist a parameter table into the semantic layer. */
+export async function saveParameterTable(table) {
+  const res = await fetch(`${BASE}/semantic/parameters`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(table),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.detail || `Save failed (${res.status})`)
+  return data
+}
+
 /**
  * Stream a chat answer over SSE. We use fetch (not EventSource) because the
  * request is a POST with a JSON body.
  *
  * callbacks: { onSources(list), onToken(text), onError(err), onDone(), signal }
  */
-export async function streamChat({ question, history = [], topK = null }, callbacks = {}) {
+export async function streamChat({ question, history = [], topK = null, machine = null }, callbacks = {}) {
   const { onSources, onToken, onError, onDone, signal } = callbacks
   let ended = false
   const finish = () => {
@@ -59,7 +91,7 @@ export async function streamChat({ question, history = [], topK = null }, callba
     const res = await fetch(`${BASE}/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, history, top_k: topK }),
+      body: JSON.stringify({ question, history, top_k: topK, machine }),
       signal,
     })
 

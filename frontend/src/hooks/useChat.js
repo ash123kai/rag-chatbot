@@ -8,7 +8,7 @@ const nextId = () => `m${Date.now().toString(36)}-${counter++}`
  * Chat state machine: keeps the message list, streams assistant replies,
  * and exposes send/stop/clear.
  */
-export function useChat() {
+export function useChat({ machine = null } = {}) {
   const [messages, setMessages] = useState([])
   const [isStreaming, setIsStreaming] = useState(false)
   const abortRef = useRef(null)
@@ -44,7 +44,7 @@ export function useChat() {
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? fn(m) : m)))
 
       await streamChat(
-        { question, history },
+        { question, history, machine },
         {
           signal: controller.signal,
           onSources: (sources) => patch((m) => ({ ...m, sources })),
@@ -63,7 +63,7 @@ export function useChat() {
         },
       )
     },
-    [messages, isStreaming],
+    [messages, isStreaming, machine],
   )
 
   return { messages, sendMessage, isStreaming, stop, clear }

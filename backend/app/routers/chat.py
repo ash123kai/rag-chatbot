@@ -9,7 +9,6 @@ from sse_starlette.sse import EventSourceResponse
 
 from ..config import settings
 from ..core import llm, rag
-from ..core.retrieval import retrieve
 from ..models.schemas import ChatRequest, ChatResponse
 
 router = APIRouter(tags=["chat"])
@@ -31,13 +30,13 @@ def chat_stream(req: ChatRequest) -> EventSourceResponse:
       - error   : {"message": "..."}
       - done    : {}
     """
-    hits = retrieve(req.question, req.top_k)
-    sources = rag.sources_from_hits(hits)
+    ctx = rag.prepare(req.question, req.top_k, req.machine)
+    sources = ctx["sources"]
 
     def event_stream():
         yield {"event": "sources", "data": json.dumps([s.model_dump() for s in sources])}
 
-        if not hits:
+        if not ctx["grounded"]:
             yield {"event": "token", "data": json.dumps({"text": rag.NO_DOCS_MSG})}
             yield {"event": "done", "data": "{}"}
             return
@@ -48,7 +47,9 @@ def chat_stream(req: ChatRequest) -> EventSourceResponse:
             return
 
         try:
-            for token in llm.stream_generate(req.question, hits, req.history):
+            for token in llm.stream_generate(
+                req.question, ctx["hits"], req.history, ctx["semantic_context"]
+            ):
                 yield {"event": "token", "data": json.dumps({"text": token})}
         except Exception as exc:
             yield {"event": "error", "data": json.dumps({"message": str(exc)})}
